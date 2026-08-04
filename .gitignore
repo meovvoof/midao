@@ -1,7 +1,15 @@
 target/
+.flattened-pom.xml
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+### Logs ###
+logs/
+
+### Local configuration ###
+*.yml
+generatorConfig.xml
 
 ### IntelliJ IDEA ###
 .idea/
