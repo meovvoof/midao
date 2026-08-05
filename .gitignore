@@ -8,9 +8,11 @@ target/
 logs/
 
 ### Local configuration ###
+application.yml
 application-dev.yml
 application-prod.yml
 generatorConfig.xml
+bootstrap.yml
 
 ### IntelliJ IDEA ###
 .idea/

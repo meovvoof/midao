@@ -1,1 +1,15 @@
 # midao
+
+## 本地配置
+
+仓库只提交不含真实凭据的示例配置。首次启动前，请复制示例文件并将 `YOUR_*` 替换为本地配置：
+
+```powershell
+Copy-Item midao-auth/src/main/resources/config/application.example.yml midao-auth/src/main/resources/config/application.yml
+Copy-Item midao-auth/src/main/resources/config/application-dev.example.yml midao-auth/src/main/resources/config/application-dev.yml
+Copy-Item midao-auth/src/main/resources/config/bootstrap.example.yml midao-auth/src/main/resources/config/bootstrap.yml
+Copy-Item midao-gateway/src/main/resources/application.example.yml midao-gateway/src/main/resources/application.yml
+Copy-Item midao-gateway/src/main/resources/bootstrap.example.yml midao-gateway/src/main/resources/bootstrap.yml
+```
+
+真实的 `application*.yml`、`bootstrap.yml` 和 `generatorConfig.xml` 已被 Git 忽略，请勿在示例文件中填写真实密码、AccessKey 或 Token。
