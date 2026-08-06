@@ -1,0 +1,9 @@
+storage:
+  minio:
+    endpoint: http://127.0.0.1:9000
+    accessKey: YOUR_MINIO_ACCESS_KEY
+    secretKey: YOUR_MINIO_SECRET_KEY
+  aliyun-oss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    accessKey: ${ALIBABA_CLOUD_ACCESS_KEY_ID}
+    secretKey: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET}
