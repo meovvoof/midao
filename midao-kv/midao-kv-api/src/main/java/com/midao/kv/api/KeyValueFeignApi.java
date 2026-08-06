@@ -1,0 +1,27 @@
+package com.midao.kv.api;
+
+import com.midao.kv.constant.ApiConstants;
+import com.midao.kv.dto.req.AddNoteContentReqDTO;
+import com.midao.framework.common.response.Response;
+import com.midao.kv.dto.req.DeleteNoteContentReqDTO;
+import com.midao.kv.dto.req.FindNoteContentReqDTO;
+import com.midao.kv.dto.resp.FindNoteContentRspDTO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@FeignClient(name = ApiConstants.SERVICE_NAME)
+public interface KeyValueFeignApi {
+
+    String PREFIX = "/kv";
+
+    @PostMapping(value = PREFIX + "/note/content/add")
+    Response<?> addNoteContent(@RequestBody AddNoteContentReqDTO addNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/note/content/find")
+    Response<FindNoteContentRspDTO> findNoteContent(@RequestBody FindNoteContentReqDTO findNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/note/content/delete")
+    Response<?> deleteNoteContent(@RequestBody DeleteNoteContentReqDTO deleteNoteContentReqDTO);
+
+}

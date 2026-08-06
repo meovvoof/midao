@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: midao-kv
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        group: DEFAULT_GROUP
+        namespace: YOUR_NACOS_NAMESPACE
+        server-addr: 127.0.0.1:8848

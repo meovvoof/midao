@@ -25,6 +25,7 @@
         <module>midao-gateway</module>
         <module>midao-oss</module>
         <module>midao-user</module>
+        <module>midao-kv</module>
     </modules>
 
     <properties>
@@ -270,6 +271,12 @@
             <dependency>
                 <groupId>com.midao</groupId>
                 <artifactId>midao-user-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.midao</groupId>
+                <artifactId>midao-kv-api</artifactId>
                 <version>${revision}</version>
             </dependency>
 
