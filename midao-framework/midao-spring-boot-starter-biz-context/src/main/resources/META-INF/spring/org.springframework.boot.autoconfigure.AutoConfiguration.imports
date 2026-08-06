@@ -1,1 +1,2 @@
 com.midao.framework.biz.context.config.ContextAutoConfiguration
+com.midao.framework.biz.context.config.FeignContextAutoConfiguration
