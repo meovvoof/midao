@@ -13,6 +13,7 @@ application-dev.yml
 application-prod.yml
 generatorConfig.xml
 bootstrap.yml
+leaf.properties
 
 ### IntelliJ IDEA ###
 .idea/

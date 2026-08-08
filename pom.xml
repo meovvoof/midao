@@ -26,6 +26,7 @@
         <module>midao-oss</module>
         <module>midao-user</module>
         <module>midao-kv</module>
+        <module>midao-distributed-id-generator</module>
     </modules>
 
     <properties>
@@ -279,6 +280,13 @@
                 <artifactId>midao-kv-api</artifactId>
                 <version>${revision}</version>
             </dependency>
+
+            <dependency>
+                <groupId>com.midao</groupId>
+                <artifactId>midao-distributed-id-generator-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
 
         </dependencies>
     </dependencyManagement>

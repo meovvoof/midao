@@ -19,6 +19,7 @@ import com.midao.user.biz.domain.mapper.UserRoleDOMapper;
 import com.midao.user.biz.enums.ResponseCodeEnum;
 import com.midao.user.biz.enums.SexEnum;
 import com.midao.user.biz.model.vo.UpdateUserInfoReqVO;
+import com.midao.user.biz.rpc.DistributedIdGeneratorRpcService;
 import com.midao.user.biz.rpc.OssRpcService;
 import com.midao.user.biz.service.UserService;
 import com.midao.user.dto.req.FindUserByPhoneReqDTO;
@@ -53,6 +54,8 @@ public class UserServiceImpl implements UserService {
     private RoleDOMapper roleDOMapper;
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
+    @Resource
+    private DistributedIdGeneratorRpcService distributedIdGeneratorRpcService;
 
     /**
      * 更新用户信息
@@ -169,9 +172,17 @@ public class UserServiceImpl implements UserService {
 
         // 否则注册新用户
         // 获取全局自增的迷岛 ID
-        Long midaoId = redisTemplate.opsForValue().increment(RedisKeyConstants.MIDAO_ID_GENERATOR_KEY);
+        // Long midaoId = redisTemplate.opsForValue().increment(RedisKeyConstants.MIDAO_ID_GENERATOR_KEY);
+
+        // RPC: 调用分布式 ID 生成服务生成迷岛 ID
+        String midaoId = distributedIdGeneratorRpcService.getMidaoId();
+
+        // RPC: 调用分布式 ID 生成服务生成用户 ID
+        String userIdStr = distributedIdGeneratorRpcService.getUserId();
+        Long userId = Long.valueOf(userIdStr);
 
         UserDO userDO = UserDO.builder()
+                .id(userId)
                 .phone(phone)
                 .midaoId(String.valueOf(midaoId)) // 自动生成迷岛 ID
                 .nickname("迷人" + midaoId) // 自动生成昵称, 如：迷人10000
@@ -185,7 +196,7 @@ public class UserServiceImpl implements UserService {
         userDOMapper.insert(userDO);
 
         // 获取刚刚添加入库的用户 ID
-        Long userId = userDO.getId();
+        // Long userId = userDO.getId();
 
         // 给该用户分配一个默认角色
         UserRoleDO userRoleDO = UserRoleDO.builder()

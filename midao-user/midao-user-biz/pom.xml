@@ -101,6 +101,12 @@
             <artifactId>midao-user-api</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.midao</groupId>
+            <artifactId>midao-distributed-id-generator-api</artifactId>
+        </dependency>
+
+
     </dependencies>
 
     <build>
