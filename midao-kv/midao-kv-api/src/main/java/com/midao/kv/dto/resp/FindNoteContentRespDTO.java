@@ -11,12 +11,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class FindNoteContentRspDTO {
+public class FindNoteContentRespDTO {
 
     /**
-     * 笔记 ID
+     * 笔记内容 UUID
      */
-    private UUID noteId;
+    private UUID uuid;
 
     /**
      * 笔记内容

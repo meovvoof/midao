@@ -22,6 +22,9 @@ Copy-Item midao-kv/midao-kv-biz/src/main/resources/config/bootstrap.example.yml 
 Copy-Item midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/config/application.example.yml midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/config/application.yml
 Copy-Item midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/config/bootstrap.example.yml midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/config/bootstrap.yml
 Copy-Item midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/leaf.example.properties midao-distributed-id-generator/midao-distributed-id-generator-biz/src/main/resources/leaf.properties
+Copy-Item midao-note/midao-note-biz/src/main/resources/config/application.example.yml midao-note/midao-note-biz/src/main/resources/config/application.yml
+Copy-Item midao-note/midao-note-biz/src/main/resources/config/application-dev.example.yml midao-note/midao-note-biz/src/main/resources/config/application-dev.yml
+Copy-Item midao-note/midao-note-biz/src/main/resources/config/bootstrap.example.yml midao-note/midao-note-biz/src/main/resources/config/bootstrap.yml
 ```
 
 真实的 `application*.yml`、`bootstrap.yml`、`leaf.properties` 和 `generatorConfig.xml` 已被 Git 忽略，请勿在示例文件中填写真实密码、AccessKey 或 Token。

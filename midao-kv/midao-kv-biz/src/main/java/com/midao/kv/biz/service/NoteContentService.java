@@ -4,7 +4,7 @@ import com.midao.framework.common.response.Response;
 import com.midao.kv.dto.req.AddNoteContentReqDTO;
 import com.midao.kv.dto.req.DeleteNoteContentReqDTO;
 import com.midao.kv.dto.req.FindNoteContentReqDTO;
-import com.midao.kv.dto.resp.FindNoteContentRspDTO;
+import com.midao.kv.dto.resp.FindNoteContentRespDTO;
 
 public interface NoteContentService {
 
@@ -22,7 +22,7 @@ public interface NoteContentService {
      * @param findNoteContentReqDTO
      * @return
      */
-    Response<FindNoteContentRspDTO> findNoteContent(FindNoteContentReqDTO findNoteContentReqDTO);
+    Response<FindNoteContentRespDTO> findNoteContent(FindNoteContentReqDTO findNoteContentReqDTO);
 
     /**
      * 删除笔记内容

@@ -5,7 +5,7 @@ import com.midao.kv.biz.service.NoteContentService;
 import com.midao.kv.dto.req.AddNoteContentReqDTO;
 import com.midao.kv.dto.req.DeleteNoteContentReqDTO;
 import com.midao.kv.dto.req.FindNoteContentReqDTO;
-import com.midao.kv.dto.resp.FindNoteContentRspDTO;
+import com.midao.kv.dto.resp.FindNoteContentRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -28,7 +28,7 @@ public class NoteContentController {
     }
 
     @PostMapping(value = "/note/content/find")
-    public Response<FindNoteContentRspDTO> findNoteContent(@Validated @RequestBody FindNoteContentReqDTO findNoteContentReqDTO) {
+    public Response<FindNoteContentRespDTO> findNoteContent(@Validated @RequestBody FindNoteContentReqDTO findNoteContentReqDTO) {
         return noteContentService.findNoteContent(findNoteContentReqDTO);
     }
 

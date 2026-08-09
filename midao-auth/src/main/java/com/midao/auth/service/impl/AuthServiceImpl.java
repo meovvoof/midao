@@ -13,7 +13,7 @@ import com.midao.framework.common.response.Response;
 import com.midao.auth.enums.LoginTypeEnum;
 import com.midao.auth.model.vo.user.UserLoginReqVO;
 import com.midao.auth.service.AuthService;
-import com.midao.user.dto.resp.FindUserByPhoneRspDTO;
+import com.midao.user.dto.resp.FindUserByPhoneRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -89,15 +89,15 @@ public class AuthServiceImpl implements AuthService {
                 String password = userLoginReqVO.getPassword();
 
                 // RPC: 调用用户服务，通过手机号查询用户
-                FindUserByPhoneRspDTO findUserByPhoneRspDTO = userRpcService.findUserByPhone(phone);
+                FindUserByPhoneRespDTO findUserByPhoneRespDTO = userRpcService.findUserByPhone(phone);
 
                 // 判断该手机号是否注册
-                if (Objects.isNull(findUserByPhoneRspDTO)) {
+                if (Objects.isNull(findUserByPhoneRespDTO)) {
                     throw new BizException(ResponseCodeEnum.USER_NOT_FOUND);
                 }
 
                 // 拿到密文密码
-                String encodePassword = findUserByPhoneRspDTO.getPassword();
+                String encodePassword = findUserByPhoneRespDTO.getPassword();
 
                 // 匹配密码是否一致
                 boolean isPasswordCorrect = passwordEncoder.matches(password, encodePassword);
@@ -107,7 +107,7 @@ public class AuthServiceImpl implements AuthService {
                     throw new BizException(ResponseCodeEnum.PHONE_OR_PASSWORD_ERROR);
                 }
 
-                userId = findUserByPhoneRspDTO.getId();
+                userId = findUserByPhoneRespDTO.getId();
                 break;
             default:
                 break;

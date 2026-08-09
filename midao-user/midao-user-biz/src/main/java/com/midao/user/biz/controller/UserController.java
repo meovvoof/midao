@@ -4,10 +4,12 @@ import com.midao.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.midao.framework.common.response.Response;
 import com.midao.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.midao.user.biz.service.UserService;
+import com.midao.user.dto.req.FindUserByIdReqDTO;
 import com.midao.user.dto.req.FindUserByPhoneReqDTO;
 import com.midao.user.dto.req.RegisterUserReqDTO;
 import com.midao.user.dto.req.UpdateUserPasswordReqDTO;
-import com.midao.user.dto.resp.FindUserByPhoneRspDTO;
+import com.midao.user.dto.resp.FindUserByIdRespDTO;
+import com.midao.user.dto.resp.FindUserByPhoneRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -45,7 +47,7 @@ public class UserController {
 
     @PostMapping("/findByPhone")
     @ApiOperationLog(description = "手机号查询用户信息")
-    public Response<FindUserByPhoneRspDTO> findByPhone(@Validated @RequestBody FindUserByPhoneReqDTO findUserByPhoneReqDTO) {
+    public Response<FindUserByPhoneRespDTO> findByPhone(@Validated @RequestBody FindUserByPhoneReqDTO findUserByPhoneReqDTO) {
         return userService.findByPhone(findUserByPhoneReqDTO);
     }
 
@@ -53,6 +55,12 @@ public class UserController {
     @ApiOperationLog(description = "密码更新")
     public Response<?> updatePassword(@Validated @RequestBody UpdateUserPasswordReqDTO updateUserPasswordReqDTO) {
         return userService.updatePassword(updateUserPasswordReqDTO);
+    }
+
+    @PostMapping("/findById")
+    @ApiOperationLog(description = "查询用户信息")
+    public Response<FindUserByIdRespDTO> findById(@Validated @RequestBody FindUserByIdReqDTO findUserByIdReqDTO) {
+        return userService.findById(findUserByIdReqDTO);
     }
 
 }

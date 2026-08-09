@@ -15,7 +15,7 @@ public class FileServiceImpl implements FileService {
     @Resource
     private FileStrategy fileStrategy;
 
-    private static final String BUCKET_NAME = "midao-pic";
+    private static final String BUCKET_NAME = "midao-media";
 
     @Override
     public Response<?> uploadFile(MultipartFile file) {

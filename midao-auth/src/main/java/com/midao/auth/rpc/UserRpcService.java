@@ -5,7 +5,7 @@ import com.midao.user.api.UserFeignApi;
 import com.midao.user.dto.req.FindUserByPhoneReqDTO;
 import com.midao.user.dto.req.RegisterUserReqDTO;
 import com.midao.user.dto.req.UpdateUserPasswordReqDTO;
-import com.midao.user.dto.resp.FindUserByPhoneRspDTO;
+import com.midao.user.dto.resp.FindUserByPhoneRespDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
@@ -40,11 +40,11 @@ public class UserRpcService {
      * @param phone
      * @return
      */
-    public FindUserByPhoneRspDTO findUserByPhone(String phone) {
+    public FindUserByPhoneRespDTO findUserByPhone(String phone) {
         FindUserByPhoneReqDTO findUserByPhoneReqDTO = new FindUserByPhoneReqDTO();
         findUserByPhoneReqDTO.setPhone(phone);
 
-        Response<FindUserByPhoneRspDTO> response = userFeignApi.findByPhone(findUserByPhoneReqDTO);
+        Response<FindUserByPhoneRespDTO> response = userFeignApi.findByPhone(findUserByPhoneReqDTO);
 
         if (!response.isSuccess()) {
             return null;
