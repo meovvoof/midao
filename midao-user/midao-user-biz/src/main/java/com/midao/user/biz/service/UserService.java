@@ -2,12 +2,11 @@ package com.midao.user.biz.service;
 
 import com.midao.framework.common.response.Response;
 import com.midao.user.biz.model.vo.UpdateUserInfoReqVO;
-import com.midao.user.dto.req.FindUserByIdReqDTO;
-import com.midao.user.dto.req.FindUserByPhoneReqDTO;
-import com.midao.user.dto.req.RegisterUserReqDTO;
-import com.midao.user.dto.req.UpdateUserPasswordReqDTO;
+import com.midao.user.dto.req.*;
 import com.midao.user.dto.resp.FindUserByIdRespDTO;
 import com.midao.user.dto.resp.FindUserByPhoneRespDTO;
+
+import java.util.List;
 
 public interface UserService {
 
@@ -50,4 +49,12 @@ public interface UserService {
      * @return
      */
     Response<FindUserByIdRespDTO> findById(FindUserByIdReqDTO findUserByIdReqDTO);
+
+    /**
+     * 批量根据用户 ID 查询用户信息
+     *
+     * @param findUsersByIdsReqDTO
+     * @return
+     */
+    Response<List<FindUserByIdRespDTO>> findByIds(FindUsersByIdsReqDTO findUsersByIdsReqDTO);
 }

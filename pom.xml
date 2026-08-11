@@ -28,6 +28,7 @@
         <module>midao-kv</module>
         <module>midao-distributed-id-generator</module>
         <module>midao-note</module>
+        <module>midao-user-relation</module>
     </modules>
 
     <properties>

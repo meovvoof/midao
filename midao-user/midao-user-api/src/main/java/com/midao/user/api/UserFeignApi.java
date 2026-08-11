@@ -2,15 +2,14 @@ package com.midao.user.api;
 
 import com.midao.framework.common.response.Response;
 import com.midao.user.constant.ApiConstants;
-import com.midao.user.dto.req.FindUserByIdReqDTO;
-import com.midao.user.dto.req.FindUserByPhoneReqDTO;
-import com.midao.user.dto.req.RegisterUserReqDTO;
-import com.midao.user.dto.req.UpdateUserPasswordReqDTO;
+import com.midao.user.dto.req.*;
 import com.midao.user.dto.resp.FindUserByIdRespDTO;
 import com.midao.user.dto.resp.FindUserByPhoneRespDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 @FeignClient(name = ApiConstants.SERVICE_NAME)
 public interface UserFeignApi {
@@ -52,5 +51,14 @@ public interface UserFeignApi {
      */
     @PostMapping(value = PREFIX + "/findById")
     Response<FindUserByIdRespDTO> findById(@RequestBody FindUserByIdReqDTO findUserByIdReqDTO);
+
+    /**
+     * 批量查询用户信息
+     *
+     * @param findUsersByIdsReqDTO
+     * @return
+     */
+    @PostMapping(value = PREFIX + "/findByIds")
+    Response<List<FindUserByIdRespDTO>> findByIds(@RequestBody FindUsersByIdsReqDTO findUsersByIdsReqDTO);
 
 }
