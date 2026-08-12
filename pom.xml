@@ -29,6 +29,7 @@
         <module>midao-distributed-id-generator</module>
         <module>midao-note</module>
         <module>midao-user-relation</module>
+        <module>midao-count</module>
     </modules>
 
     <properties>
@@ -68,6 +69,7 @@
         <feign-form.version>3.8.0</feign-form.version>
         <caffeine.version>3.1.8</caffeine.version>
         <rocketmq.version>2.2.3</rocketmq.version>
+        <buffertrigger.version>0.2.21</buffertrigger.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -303,6 +305,13 @@
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-spring-boot-starter</artifactId>
                 <version>${rocketmq.version}</version>
+            </dependency>
+
+            <!-- 快手 Buffer Trigger -->
+            <dependency>
+                <groupId>com.github.phantomthief</groupId>
+                <artifactId>buffer-trigger</artifactId>
+                <version>${buffertrigger.version}</version>
             </dependency>
 
         </dependencies>
