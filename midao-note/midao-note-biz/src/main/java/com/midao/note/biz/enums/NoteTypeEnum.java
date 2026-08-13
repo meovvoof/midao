@@ -7,7 +7,8 @@ import java.util.Objects;
 
 @Getter
 @AllArgsConstructor
-public enum NoteTypeEnum {
+public enum
+NoteTypeEnum {
 
     IMAGE_TEXT(0, "图文"),
     VIDEO(1, "视频");
