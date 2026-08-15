@@ -1,5 +1,5 @@
 spring:
   cassandra:
-    keyspace-name: YOUR_CASSANDRA_KEYSPACE
-    contact-points: 127.0.0.1
-    port: 9042
+    keyspace-name: ${CASSANDRA_KEYSPACE:midao}
+    contact-points: ${CASSANDRA_HOST:127.0.0.1}
+    port: ${CASSANDRA_PORT:9042}

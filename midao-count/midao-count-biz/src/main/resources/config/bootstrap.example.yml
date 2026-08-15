@@ -1,19 +1,19 @@
 spring:
   application:
-    name: midao-count
+    name: midao-count # 应用名称
   profiles:
-    active: dev
+    active: dev # 默认激活 dev 本地开发环境
   cloud:
     nacos:
       config:
-        server-addr: 127.0.0.1:8848
-        prefix: midao-count
-        group: DEFAULT_GROUP
-        namespace: YOUR_NACOS_NAMESPACE
-        file-extension: yaml
-        refresh-enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848} # Nacos 服务地址
+        prefix: ${spring.application.name} # 配置 Data Id 前缀，这里使用应用名称作为前缀
+        group: DEFAULT_GROUP # 所属组
+        namespace: ${NACOS_NAMESPACE:} # 留空使用 public 命名空间
+        file-extension: yaml # 配置文件格式
+        refresh-enabled: true # 是否开启动态刷新
       discovery:
-        enabled: true
-        group: DEFAULT_GROUP
-        namespace: YOUR_NACOS_NAMESPACE
-        server-addr: 127.0.0.1:8848
+        enabled: true # 启用服务发现
+        group: DEFAULT_GROUP # 所属组
+        namespace: ${NACOS_NAMESPACE:} # 留空使用 public 命名空间
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848} # Nacos 服务地址

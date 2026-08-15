@@ -1,12 +1,12 @@
 spring:
   application:
-    name: midao-user
+    name: midao-user # 应用名称
   profiles:
-    active: dev
+    active: dev # 默认激活 dev 本地开发环境
   cloud:
     nacos:
       discovery:
-        enabled: true
-        group: DEFAULT_GROUP
-        namespace: midao
-        server-addr: 127.0.0.1:8848
+        enabled: true # 启用服务发现
+        group: DEFAULT_GROUP # 所属组
+        namespace: ${NACOS_NAMESPACE:} # 留空使用 public 命名空间
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848} # Nacos 服务地址
