@@ -98,6 +98,10 @@
             <artifactId>rocketmq-spring-boot-starter</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.midao</groupId>
+            <artifactId>midao-search-api</artifactId>
+        </dependency>
 
     </dependencies>
 
