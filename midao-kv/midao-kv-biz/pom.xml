@@ -54,5 +54,17 @@
             <artifactId>midao-kv-api</artifactId>
         </dependency>
 
+        <!-- 业务接口日志组件 -->
+        <dependency>
+            <groupId>com.midao</groupId>
+            <artifactId>midao-spring-boot-starter-biz-operationlog</artifactId>
+        </dependency>
+
+        <!-- Jackson 组件 -->
+        <dependency>
+            <groupId>com.midao</groupId>
+            <artifactId>midao-spring-boot-starter-jackson</artifactId>
+        </dependency>
+
     </dependencies>
 </project>

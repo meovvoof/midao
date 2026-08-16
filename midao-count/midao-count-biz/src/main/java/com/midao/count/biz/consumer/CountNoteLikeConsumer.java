@@ -2,7 +2,6 @@ package com.midao.count.biz.consumer;
 
 import com.github.phantomthief.collection.BufferTrigger;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.midao.count.biz.constant.MQConstants;
 import com.midao.count.biz.constant.RedisKeyConstants;
 import com.midao.count.biz.enums.LikeUnlikeNoteTypeEnum;
@@ -28,8 +27,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
-@RocketMQMessageListener(consumerGroup = "midao_group_" + MQConstants.TOPIC_COUNT_NOTE_LIKE, // Group 组
-        topic = MQConstants.TOPIC_COUNT_NOTE_LIKE // 主题 Topic
+@RocketMQMessageListener(consumerGroup = "midao_group_" + MQConstants.TOPIC_LIKE_OR_UNLIKE, // Group 组
+        topic = MQConstants.TOPIC_LIKE_OR_UNLIKE // 主题 Topic
         )
 @Slf4j
 public class CountNoteLikeConsumer implements RocketMQListener<String> {

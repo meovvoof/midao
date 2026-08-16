@@ -19,6 +19,14 @@ public interface NoteLikeDOMapper {
      */
     int insertOrUpdate(NoteLikeDO noteLikeDO);
 
+    /**
+     * 批量插入或更新
+     * @param noteLikeDOs
+     * @return
+     */
+    int batchInsertOrUpdate(@Param("noteLikeDOs") List<NoteLikeDO> noteLikeDOs);
+
+
     NoteLikeDO selectByPrimaryKey(Long id);
 
     int selectCountByUserIdAndNoteId(@Param("userId") Long userId, @Param("noteId") Long noteId);

@@ -3,6 +3,7 @@ package com.midao.kv.api;
 import com.midao.kv.constant.ApiConstants;
 import com.midao.kv.dto.req.AddNoteContentReqDTO;
 import com.midao.framework.common.response.Response;
+import com.midao.kv.dto.req.BatchAddCommentContentReqDTO;
 import com.midao.kv.dto.req.DeleteNoteContentReqDTO;
 import com.midao.kv.dto.req.FindNoteContentReqDTO;
 import com.midao.kv.dto.resp.FindNoteContentRespDTO;
@@ -23,5 +24,8 @@ public interface KeyValueFeignApi {
 
     @PostMapping(value = PREFIX + "/note/content/delete")
     Response<?> deleteNoteContent(@RequestBody DeleteNoteContentReqDTO deleteNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/comment/content/batchAdd")
+    Response<?> batchAddCommentContent(@RequestBody BatchAddCommentContentReqDTO batchAddCommentContentReqDTO);
 
 }
