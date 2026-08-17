@@ -1348,9 +1348,9 @@ public class NoteServiceImpl implements NoteService {
      */
     private Long checkNoteIsExistAndGetCreatorId(Long noteId) {
         // 先从本地缓存校验
-        String findNoteDetailRspVOStrLocalCache = LOCAL_CACHE.getIfPresent(noteId);
+        String findNoteDetailRespVOStrLocalCache = LOCAL_CACHE.getIfPresent(noteId);
         // 解析 Json 字符串为 VO 对象
-        FindNoteDetailRespVO findNoteDetailRespVO = JsonUtils.parseObject(findNoteDetailRspVOStrLocalCache, FindNoteDetailRespVO.class);
+        FindNoteDetailRespVO findNoteDetailRespVO = JsonUtils.parseObject(findNoteDetailRespVOStrLocalCache, FindNoteDetailRespVO.class);
 
         // 若本地缓存没有
         if (Objects.isNull(findNoteDetailRespVO)) {

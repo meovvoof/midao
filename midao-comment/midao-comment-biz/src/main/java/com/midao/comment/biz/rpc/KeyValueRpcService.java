@@ -1,16 +1,21 @@
 package com.midao.comment.biz.rpc;
 
+import cn.hutool.core.collection.CollUtil;
 import com.google.common.collect.Lists;
 import com.midao.comment.biz.model.bo.CommentBO;
 import com.midao.framework.common.constant.DateConstants;
 import com.midao.framework.common.response.Response;
 import com.midao.kv.api.KeyValueFeignApi;
 import com.midao.kv.dto.req.BatchAddCommentContentReqDTO;
+import com.midao.kv.dto.req.BatchFindCommentContentReqDTO;
 import com.midao.kv.dto.req.CommentContentReqDTO;
+import com.midao.kv.dto.req.FindCommentContentReqDTO;
+import com.midao.kv.dto.resp.FindCommentContentRespDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class KeyValueRpcService {
@@ -51,6 +56,27 @@ public class KeyValueRpcService {
         }
 
         return true;
+    }
+
+    /**
+     * 批量查询评论内容
+     * @param noteId
+     * @param findCommentContentReqDTOs
+     * @return
+     */
+    public List<FindCommentContentRespDTO> batchFindCommentContent(Long noteId, List<FindCommentContentReqDTO> findCommentContentReqDTOs) {
+        BatchFindCommentContentReqDTO bathFindCommentContentReqDTO = BatchFindCommentContentReqDTO.builder()
+                .noteId(noteId)
+                .commentContentKeys(findCommentContentReqDTOs)
+                .build();
+
+        Response<List<FindCommentContentRespDTO>> response = keyValueFeignApi.batchFindCommentContent(bathFindCommentContentReqDTO);
+
+        if (!response.isSuccess() || Objects.isNull(response.getData()) || CollUtil.isEmpty(response.getData())) {
+            return null;
+        }
+
+        return response.getData();
     }
 
 }

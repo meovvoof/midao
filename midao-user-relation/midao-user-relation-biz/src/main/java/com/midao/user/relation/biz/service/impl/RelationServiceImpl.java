@@ -496,10 +496,10 @@ public class RelationServiceImpl implements RelationService {
     /**
      * RPC: 调用用户服务、计数服务，并将 DTO 转换为 VO 粉丝列表
      * @param userIds
-     * @param findFansUserRspVOs
+     * @param findFansUserRespVOs
      * @return
      */
-    private List<FindFansUserRespVO> rpcUserServiceAndCountServiceAndDTO2VO(List<Long> userIds, List<FindFansUserRespVO> findFansUserRspVOs) {
+    private List<FindFansUserRespVO> rpcUserServiceAndCountServiceAndDTO2VO(List<Long> userIds, List<FindFansUserRespVO> findFansUserRespVOs) {
         // RPC: 批量查询用户信息
         List<FindUserByIdRespDTO> findUserByIdRespDTOs = userRpcService.findByIds(userIds);
 
@@ -507,7 +507,7 @@ public class RelationServiceImpl implements RelationService {
 
         // 若不为空，DTO 转 VO
         if (CollUtil.isNotEmpty(findUserByIdRespDTOs)) {
-            findFansUserRspVOs = findUserByIdRespDTOs.stream()
+            findFansUserRespVOs = findUserByIdRespDTOs.stream()
                     .map(dto -> FindFansUserRespVO.builder()
                             .userId(dto.getId())
                             .avatar(dto.getAvatar())
@@ -517,22 +517,22 @@ public class RelationServiceImpl implements RelationService {
                             .build())
                     .toList();
         }
-        return findFansUserRspVOs;
+        return findFansUserRespVOs;
     }
 
     /**
      * RPC: 调用用户服务，并将 DTO 转换为 VO
      * @param userIds
-     * @param findFollowingUserRspVOs
+     * @param findFollowingUserRespVOs
      * @return
      */
-    private List<FindFollowingUserRespVO> rpcUserServiceAndDTO2VO(List<Long> userIds, List<FindFollowingUserRespVO> findFollowingUserRspVOs) {
+    private List<FindFollowingUserRespVO> rpcUserServiceAndDTO2VO(List<Long> userIds, List<FindFollowingUserRespVO> findFollowingUserRespVOs) {
         // RPC: 批量查询用户信息
-        List<FindUserByIdRespDTO> findUserByIdRspDTOs = userRpcService.findByIds(userIds);
+        List<FindUserByIdRespDTO> findUserByIdRespDTOs = userRpcService.findByIds(userIds);
 
         // 若不为空，DTO 转 VO
-        if (CollUtil.isNotEmpty(findUserByIdRspDTOs)) {
-            findFollowingUserRspVOs = findUserByIdRspDTOs.stream()
+        if (CollUtil.isNotEmpty(findUserByIdRespDTOs)) {
+            findFollowingUserRespVOs = findUserByIdRespDTOs.stream()
                     .map(dto -> FindFollowingUserRespVO.builder()
                             .userId(dto.getId())
                             .avatar(dto.getAvatar())
@@ -541,7 +541,7 @@ public class RelationServiceImpl implements RelationService {
                             .build())
                     .toList();
         }
-        return findFollowingUserRspVOs;
+        return findFollowingUserRespVOs;
     }
 
 

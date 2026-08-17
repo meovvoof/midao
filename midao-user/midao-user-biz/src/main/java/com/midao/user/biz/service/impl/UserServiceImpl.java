@@ -434,10 +434,10 @@ public class UserServiceImpl implements UserService {
                     .collect(Collectors.toList());
 
             // 异步线程将用户信息同步到 Redis 中
-            List<FindUserByIdRespDTO> finalFindUserByIdRspDTOs = findUserByIdRespDTOs2;
+            List<FindUserByIdRespDTO> finalFindUserByIdRespDTOs = findUserByIdRespDTOs2;
             threadPoolTaskExecutor.submit(() -> {
                 // DTO 集合转 Map
-                Map<Long, FindUserByIdRespDTO> map = finalFindUserByIdRspDTOs.stream()
+                Map<Long, FindUserByIdRespDTO> map = finalFindUserByIdRespDTOs.stream()
                         .collect(Collectors.toMap(FindUserByIdRespDTO::getId, p -> p));
 
                 // 执行 pipeline 操作
