@@ -13,11 +13,6 @@ public class RedisKeyConstants {
     private static final String COUNT_COMMENT_TOTAL_KEY_PREFIX = "count:note:";
 
     /**
-     * Hash Field 键：评论总数
-     */
-    public static final String FIELD_COMMENT_TOTAL = "commentTotal";
-
-    /**
      * Key 前缀：评论分页 ZSET
      */
     private static final String COMMENT_LIST_KEY_PREFIX = "comment:list:";
@@ -26,6 +21,36 @@ public class RedisKeyConstants {
      * Key 前缀：评论详情 JSON
      */
     private static final String COMMENT_DETAIL_KEY_PREFIX = "comment:detail:";
+
+    /**
+     * 评论维度计数 Key 前缀
+     */
+    private static final String COUNT_COMMENT_KEY_PREFIX = "count:comment:";
+
+    /**
+     * Hash Field: 点赞总数
+     */
+    public static final String FIELD_LIKE_TOTAL = "likeTotal";
+
+    /**
+     * Hash Field 键：评论总数
+     */
+    public static final String FIELD_COMMENT_TOTAL = "commentTotal";
+
+    /**
+     * Hash Field: 子评论总数
+     */
+    public static final String FIELD_CHILD_COMMENT_TOTAL = "childCommentTotal";
+
+    /**
+     * Key 前缀：二级评论分页 ZSET
+     */
+    private static final String CHILD_COMMENT_LIST_KEY_PREFIX = "comment:childList:";
+
+    /**
+     * Key 前缀：布隆过滤器 - 用户点赞的评论
+     */
+    private static final String BLOOM_COMMENT_LIKES_KEY_PREFIX = "bloom:comment:likes:";
 
 
     /**
@@ -62,6 +87,33 @@ public class RedisKeyConstants {
      */
     public static String buildCommentDetailKey(Object commentId) {
         return COMMENT_DETAIL_KEY_PREFIX + commentId;
+    }
+
+    /**
+     * 构建评论维度计数 Key
+     * @param commentId
+     * @return
+     */
+    public static String buildCountCommentKey(Long commentId) {
+        return COUNT_COMMENT_KEY_PREFIX + commentId;
+    }
+
+    /**
+     * 构建子评论分页 ZSET 完整 KEY
+     * @param commentId
+     * @return
+     */
+    public static String buildChildCommentListKey(Long commentId) {
+        return CHILD_COMMENT_LIST_KEY_PREFIX + commentId;
+    }
+
+    /**
+     * 构建 布隆过滤器 - 用户点赞的评论 完整 KEY
+     * @param userId
+     * @return
+     */
+    public static String buildBloomCommentLikesKey(Long userId) {
+        return BLOOM_COMMENT_LIKES_KEY_PREFIX + userId;
     }
 
 }

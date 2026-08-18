@@ -1,8 +1,6 @@
 package com.midao.comment.biz.controller;
 
-import com.midao.comment.biz.model.vo.FindCommentItemRespVO;
-import com.midao.comment.biz.model.vo.FindCommentPageListReqVO;
-import com.midao.comment.biz.model.vo.PublishCommentReqVO;
+import com.midao.comment.biz.model.vo.*;
 import com.midao.comment.biz.service.CommentService;
 import com.midao.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.midao.framework.common.response.PageResponse;
@@ -35,5 +33,28 @@ public class CommentController {
         return commentService.findCommentPageList(findCommentPageListReqVO);
     }
 
-}
+    @PostMapping("/child/list")
+    @ApiOperationLog(description = "二级评论分页查询")
+    public PageResponse<FindChildCommentItemRespVO> findChildCommentPageList(@Validated @RequestBody FindChildCommentPageListReqVO findChildCommentPageListReqVO) {
+        return commentService.findChildCommentPageList(findChildCommentPageListReqVO);
+    }
 
+    @PostMapping("/like")
+    @ApiOperationLog(description = "评论点赞")
+    public Response<?> likeComment(@Validated @RequestBody LikeCommentReqVO likeCommentReqVO) {
+        return commentService.likeComment(likeCommentReqVO);
+    }
+
+    @PostMapping("/unlike")
+    @ApiOperationLog(description = "评论取消点赞")
+    public Response<?> unlikeComment(@Validated @RequestBody UnLikeCommentReqVO unLikeCommentReqVO) {
+        return commentService.unlikeComment(unLikeCommentReqVO);
+    }
+
+    @PostMapping("/delete")
+    @ApiOperationLog(description = "删除评论")
+    public Response<?> deleteComment(@Validated @RequestBody DeleteCommentReqVO deleteCommentReqVO) {
+        return commentService.deleteComment(deleteCommentReqVO);
+    }
+
+}

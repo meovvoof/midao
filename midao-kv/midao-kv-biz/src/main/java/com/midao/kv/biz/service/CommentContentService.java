@@ -3,6 +3,7 @@ package com.midao.kv.biz.service;
 import com.midao.framework.common.response.Response;
 import com.midao.kv.dto.req.BatchAddCommentContentReqDTO;
 import com.midao.kv.dto.req.BatchFindCommentContentReqDTO;
+import com.midao.kv.dto.req.DeleteCommentContentReqDTO;
 
 public interface CommentContentService {
 
@@ -19,5 +20,12 @@ public interface CommentContentService {
      * @return
      */
     Response<?> batchFindCommentContent(BatchFindCommentContentReqDTO batchFindCommentContentReqDTO);
+
+    /**
+     * 删除评论内容
+     * @param deleteCommentContentReqDTO
+     * @return
+     */
+    Response<?> deleteCommentContent(DeleteCommentContentReqDTO deleteCommentContentReqDTO);
 
 }

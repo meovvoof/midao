@@ -7,10 +7,7 @@ import com.midao.kv.biz.domian.dataobject.CommentContentDO;
 import com.midao.kv.biz.domian.dataobject.CommentContentPrimaryKey;
 import com.midao.kv.biz.domian.repository.CommentContentRepository;
 import com.midao.kv.biz.service.CommentContentService;
-import com.midao.kv.dto.req.BatchAddCommentContentReqDTO;
-import com.midao.kv.dto.req.BatchFindCommentContentReqDTO;
-import com.midao.kv.dto.req.CommentContentReqDTO;
-import com.midao.kv.dto.req.FindCommentContentReqDTO;
+import com.midao.kv.dto.req.*;
 import com.midao.kv.dto.resp.FindCommentContentRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -109,5 +106,23 @@ public class CommentContentServiceImpl implements CommentContentService {
         }
 
         return Response.success(findCommentContentRespDTOS);
+    }
+
+    /**
+     * 删除评论内容
+     *
+     * @param deleteCommentContentReqDTO
+     * @return
+     */
+    @Override
+    public Response<?> deleteCommentContent(DeleteCommentContentReqDTO deleteCommentContentReqDTO) {
+        Long noteId = deleteCommentContentReqDTO.getNoteId();
+        String yearMonth = deleteCommentContentReqDTO.getYearMonth();
+        String contentId = deleteCommentContentReqDTO.getContentId();
+
+        // 删除评论正文
+        commentContentRepository.deleteByPrimaryKeyNoteIdAndPrimaryKeyYearMonthAndPrimaryKeyContentId(noteId, yearMonth, UUID.fromString(contentId));
+
+        return Response.success();
     }
 }
