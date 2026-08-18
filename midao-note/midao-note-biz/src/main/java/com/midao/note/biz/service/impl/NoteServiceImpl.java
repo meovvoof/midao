@@ -110,7 +110,7 @@ public class NoteServiceImpl implements NoteService {
         }
 
         String imgUris = null;
-		// 笔记内容是否为空，默认值为 true，即空
+        // 笔记内容是否为空，默认值为 true，即空
         Boolean isContentEmpty = true;
         String videoUri = null;
         switch (noteTypeEnum) {
@@ -349,7 +349,7 @@ public class NoteServiceImpl implements NoteService {
         threadPoolTaskExecutor.submit(() -> {
             String noteDetailJson1 = JsonUtils.toJsonString(findNoteDetailRespVO);
             // 过期时间（保底1天 + 随机秒数，将缓存过期时间打散，防止同一时间大量缓存失效，导致数据库压力太大）
-            long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+            long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
             redisTemplate.opsForValue().set(noteDetailRedisKey, noteDetailJson1, expireSeconds, TimeUnit.SECONDS);
         });
 
@@ -683,17 +683,29 @@ public class NoteServiceImpl implements NoteService {
         // 当前登录用户ID
         Long userId = LoginUserContextHolder.getUserId();
 
-        // 布隆过滤器 Key
-        String bloomUserNoteLikeListKey = RedisKeyConstants.buildBloomUserNoteLikeListKey(userId);
+//        // 布隆过滤器 Key
+//        String bloomUserNoteLikeListKey = RedisKeyConstants.buildBloomUserNoteLikeListKey(userId);
+//
+//        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+//        // Lua 脚本路径
+//        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_like_check.lua")));
+//        // 返回值类型
+//        script.setResultType(Long.class);
+//
+//        // 执行 Lua 脚本，拿到返回结果
+//        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId);
+
+        // Roaring Bitmap Key
+        String rbitmapUserNoteLikeListKey = RedisKeyConstants.buildRBitmapUserNoteLikeListKey(userId);
 
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
         // Lua 脚本路径
-        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_like_check.lua")));
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_note_like_check.lua")));
         // 返回值类型
         script.setResultType(Long.class);
 
         // 执行 Lua 脚本，拿到返回结果
-        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId);
+        Long result = redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteLikeListKey), noteId);
 
         NoteLikeLuaResultEnum noteLikeLuaResultEnum = NoteLikeLuaResultEnum.valueOf(result);
 
@@ -703,47 +715,63 @@ public class NoteServiceImpl implements NoteService {
         switch (noteLikeLuaResultEnum) {
             // Redis 中布隆过滤器不存在
             case NOT_EXIST -> {
-                // 从数据库中校验笔记是否被点赞，并异步初始化布隆过滤器，设置过期时间
+                // 从数据库中校验笔记是否被点赞，并异步初始化 Roaring Bitmap，设置过期时间
                 int count = noteLikeDOMapper.selectCountByUserIdAndNoteId(userId, noteId);
 
                 // 保底1天+随机秒数
-                long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+                long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
 
                 // 目标笔记已经被点赞
                 if (count > 0) {
+//                    threadPoolTaskExecutor.submit(() ->
+//                            batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey));
+
+                    // 异步初始化 Roaring Bitmap
                     threadPoolTaskExecutor.submit(() ->
-                            batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey));
+                            batchAddNoteLike2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteLikeListKey));
                     throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
                 }
 
-                // 若目标笔记未被点赞，查询当前用户是否有点赞其他笔记，有则同步初始化布隆过滤器
-                batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey);
+//                // 若目标笔记未被点赞，查询当前用户是否有点赞其他笔记，有则同步初始化布隆过滤器
+//                batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey);
 
-                // 添加当前点赞笔记 ID 到布隆过滤器中
+                // 若目标笔记未被点赞，查询当前用户是否有点赞其他笔记，有则同步初始化 Roaring Bitmap
+                batchAddNoteLike2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteLikeListKey);
+
+//                // 添加当前点赞笔记 ID 到布隆过滤器中
+//                // Lua 脚本路径
+//                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_add_note_like_and_expire.lua")));
+//                // 返回值类型
+//                script.setResultType(Long.class);
+//                redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId, expireSeconds);
+
+                // 添加当前点赞笔记 ID 到 Roaring Bitmap 中
                 // Lua 脚本路径
-                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_add_note_like_and_expire.lua")));
+                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_add_note_like_and_expire.lua")));
                 // 返回值类型
                 script.setResultType(Long.class);
-                redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId, expireSeconds);
+                redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteLikeListKey), noteId, expireSeconds);
             }
             // 目标笔记已经被点赞
             case NOTE_LIKED -> {
-                // 校验 ZSet 列表中是否包含被点赞的笔记ID
-                Double score = redisTemplate.opsForZSet().score(userNoteLikeZSetKey, noteId);
+//                // 校验 ZSet 列表中是否包含被点赞的笔记ID
+//                Double score = redisTemplate.opsForZSet().score(userNoteLikeZSetKey, noteId);
+//
+//                if (Objects.nonNull(score)) {
+//                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
+//                }
+//
+//                // 若 Score 为空，则表示 ZSet 点赞列表中不存在，查询数据库校验
+//                int count = noteLikeDOMapper.selectNoteIsLiked(userId, noteId);
+//
+//                if (count > 0) {
+//                    // 数据库里面有点赞记录，而 Redis 中 ZSet 不存在，需要重新异步初始化 ZSet
+//                    asyncInitUserNoteLikesZSet(userId, userNoteLikeZSetKey);
+//
+//                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
+//                }
 
-                if (Objects.nonNull(score)) {
-                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
-                }
-
-                // 若 Score 为空，则表示 ZSet 点赞列表中不存在，查询数据库校验
-                int count = noteLikeDOMapper.selectNoteIsLiked(userId, noteId);
-
-                if (count > 0) {
-                    // 数据库里面有点赞记录，而 Redis 中 ZSet 不存在，需要重新异步初始化 ZSet
-                    asyncInitUserNoteLikesZSet(userId, userNoteLikeZSetKey);
-
-                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
-                }
+                throw new BizException(ResponseCodeEnum.NOTE_ALREADY_LIKED);
             }
         }
 
@@ -763,7 +791,7 @@ public class NoteServiceImpl implements NoteService {
             List<NoteLikeDO> noteLikeDOs = noteLikeDOMapper.selectLikedByUserIdAndLimit(userId, 100);
 
             // 保底1天+随机秒数
-            long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+            long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
 
             DefaultRedisScript<Long> script2 = new DefaultRedisScript<>();
             // Lua 脚本路径
@@ -843,28 +871,47 @@ public class NoteServiceImpl implements NoteService {
         // 当前登录用户ID
         Long userId = LoginUserContextHolder.getUserId();
 
-        // 布隆过滤器 Key
-        String bloomUserNoteLikeListKey = RedisKeyConstants.buildBloomUserNoteLikeListKey(userId);
+//        // 布隆过滤器 Key
+//        String bloomUserNoteLikeListKey = RedisKeyConstants.buildBloomUserNoteLikeListKey(userId);
+//
+//        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+//        // Lua 脚本路径
+//        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_unlike_check.lua")));
+//        // 返回值类型
+//        script.setResultType(Long.class);
+//
+//        // 执行 Lua 脚本，拿到返回结果
+//        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId);
+
+        // Roaring Bitmap Key
+        String rbitmapUserNoteLikeListKey = RedisKeyConstants.buildRBitmapUserNoteLikeListKey(userId);
 
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
         // Lua 脚本路径
-        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_unlike_check.lua")));
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_note_unlike_check.lua")));
         // 返回值类型
         script.setResultType(Long.class);
 
         // 执行 Lua 脚本，拿到返回结果
-        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteLikeListKey), noteId);
+        Long result = redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteLikeListKey), noteId);
 
         NoteUnlikeLuaResultEnum noteUnlikeLuaResultEnum = NoteUnlikeLuaResultEnum.valueOf(result);
 
         switch (noteUnlikeLuaResultEnum) {
             // 布隆过滤器不存在
             case NOT_EXIST -> {
-                // 异步初始化布隆过滤器
+//                // 异步初始化布隆过滤器
+//                threadPoolTaskExecutor.submit(() -> {
+//                    // 保底1天+随机秒数
+//                    long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
+//                    batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey);
+//                });
+
+                // 异步初始化 Roaring Bitmap
                 threadPoolTaskExecutor.submit(() -> {
                     // 保底1天+随机秒数
                     long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
-                    batchAddNoteLike2BloomAndExpire(userId, expireSeconds, bloomUserNoteLikeListKey);
+                    batchAddNoteLike2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteLikeListKey);
                 });
 
                 // 从数据库中校验笔记是否被点赞
@@ -873,7 +920,10 @@ public class NoteServiceImpl implements NoteService {
                 // 未点赞，无法取消点赞操作，抛出业务异常
                 if (count == 0) throw new BizException(ResponseCodeEnum.NOTE_NOT_LIKED);
             }
-            // 布隆过滤器校验目标笔记未被点赞（判断绝对正确）
+//            // 布隆过滤器校验目标笔记未被点赞（判断绝对正确）
+//            case NOTE_NOT_LIKED -> throw new BizException(ResponseCodeEnum.NOTE_NOT_LIKED);
+
+            // Roaring Bitmap 校验目标笔记未被点赞
             case NOTE_NOT_LIKED -> throw new BizException(ResponseCodeEnum.NOTE_NOT_LIKED);
         }
 
@@ -932,21 +982,33 @@ public class NoteServiceImpl implements NoteService {
         // 1. 校验被收藏的笔记是否存在
         Long creatorId = checkNoteIsExistAndGetCreatorId(noteId);
 
-        // TODO: 2. 判断目标笔记，是否已经收藏过
+        // 2. 判断目标笔记，是否已经收藏过
         // 当前登录用户ID
         Long userId = LoginUserContextHolder.getUserId();
 
-        // 布隆过滤器 Key
-        String bloomUserNoteCollectListKey = RedisKeyConstants.buildBloomUserNoteCollectListKey(userId);
+//        // 布隆过滤器 Key
+//        String bloomUserNoteCollectListKey = RedisKeyConstants.buildBloomUserNoteCollectListKey(userId);
+//
+//        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+//        // Lua 脚本路径
+//        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_collect_check.lua")));
+//        // 返回值类型
+//        script.setResultType(Long.class);
+//
+//        // 执行 Lua 脚本，拿到返回结果
+//        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId);
+
+        // Roaring Bitmap Key
+        String rbitmapUserNoteCollectListKey = RedisKeyConstants.buildRBitmapUserNoteCollectListKey(userId);
 
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
         // Lua 脚本路径
-        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_collect_check.lua")));
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_note_collect_check.lua")));
         // 返回值类型
         script.setResultType(Long.class);
 
         // 执行 Lua 脚本，拿到返回结果
-        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId);
+        Long result = redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteCollectListKey), noteId);
 
         NoteCollectLuaResultEnum noteCollectLuaResultEnum = NoteCollectLuaResultEnum.valueOf(result);
 
@@ -954,50 +1016,65 @@ public class NoteServiceImpl implements NoteService {
         String userNoteCollectZSetKey = RedisKeyConstants.buildUserNoteCollectZSetKey(userId);
 
         switch (noteCollectLuaResultEnum) {
-            // Redis 中布隆过滤器不存在
+            // Redis 中 Roaring Bitmap 不存在
             case NOT_EXIST -> {
                 // 从数据库中校验笔记是否被收藏，并异步初始化布隆过滤器，设置过期时间
                 int count = noteCollectionDOMapper.selectCountByUserIdAndNoteId(userId, noteId);
 
                 // 保底1天+随机秒数
-                long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+                long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
 
                 // 目标笔记已经被收藏
                 if (count > 0) {
-                    // 异步初始化布隆过滤器
+//                    // 异步初始化布隆过滤器
+//                    threadPoolTaskExecutor.submit(() ->
+//                            batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey));
+
+                    // 异步初始化 Roaring Bitmap
                     threadPoolTaskExecutor.submit(() ->
-                            batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey));
+                            batchAddNoteCollect2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteCollectListKey));
                     throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
                 }
 
-                // 若目标笔记未被收藏，查询当前用户是否有收藏其他笔记，有则同步初始化布隆过滤器
-                batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey);
+//                // 若目标笔记未被收藏，查询当前用户是否有收藏其他笔记，有则同步初始化布隆过滤器
+//                batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey);
 
-                // 添加当前收藏笔记 ID 到布隆过滤器中
+                // 若目标笔记未被收藏，查询当前用户是否有收藏其他笔记，有则同步初始化 Roaring Bitmap
+                batchAddNoteCollect2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteCollectListKey);
+
+//                // 添加当前收藏笔记 ID 到布隆过滤器中
+//                // Lua 脚本路径
+//                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_add_note_collect_and_expire.lua")));
+//                // 返回值类型
+//                script.setResultType(Long.class);
+//                redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId, expireSeconds);
+
+                // 添加当前点赞笔记 ID 到 Roaring Bitmap 中
                 // Lua 脚本路径
-                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_add_note_collect_and_expire.lua")));
+                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_add_note_collect_and_expire.lua")));
                 // 返回值类型
                 script.setResultType(Long.class);
-                redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId, expireSeconds);
+                redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteCollectListKey), noteId, expireSeconds);
             }
             // 目标笔记已经被收藏 (可能存在误判，需要进一步确认)
             case NOTE_COLLECTED -> {
-                // 校验 ZSet 列表中是否包含被收藏的笔记ID
-                Double score = redisTemplate.opsForZSet().score(userNoteCollectZSetKey, noteId);
-
-                if (Objects.nonNull(score)) {
-                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
-                }
-
-                // 若 Score 为空，则表示 ZSet 收藏列表中不存在，查询数据库校验
-                int count = noteCollectionDOMapper.selectNoteIsCollected(userId, noteId);
-
-                if (count > 0) {
-                    // 数据库里面有收藏记录，而 Redis 中 ZSet 未初始化，需要重新异步初始化 ZSet
-                    asyncInitUserNoteCollectsZSet(userId, userNoteCollectZSetKey);
-
-                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
-                }
+//                // 校验 ZSet 列表中是否包含被收藏的笔记ID
+//                Double score = redisTemplate.opsForZSet().score(userNoteCollectZSetKey, noteId);
+//
+//                if (Objects.nonNull(score)) {
+//                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
+//                }
+//
+//                // 若 Score 为空，则表示 ZSet 收藏列表中不存在，查询数据库校验
+//                int count = noteCollectionDOMapper.selectNoteIsCollected(userId, noteId);
+//
+//                if (count > 0) {
+//                    // 数据库里面有收藏记录，而 Redis 中 ZSet 未初始化，需要重新异步初始化 ZSet
+//                    asyncInitUserNoteCollectsZSet(userId, userNoteCollectZSetKey);
+//
+//                    throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
+//                }
+                throw new BizException(ResponseCodeEnum.NOTE_ALREADY_COLLECTED);
             }
         }
 
@@ -1017,7 +1094,7 @@ public class NoteServiceImpl implements NoteService {
             List<NoteCollectionDO> noteCollectionDOs = noteCollectionDOMapper.selectCollectedByUserIdAndLimit(userId, 300);
 
             // 保底1天+随机秒数
-            long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+            long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
 
             DefaultRedisScript<Long> script2 = new DefaultRedisScript<>();
             // Lua 脚本路径
@@ -1097,28 +1174,47 @@ public class NoteServiceImpl implements NoteService {
         // 当前登录用户ID
         Long userId = LoginUserContextHolder.getUserId();
 
-        // 布隆过滤器 Key
-        String bloomUserNoteCollectListKey = RedisKeyConstants.buildBloomUserNoteCollectListKey(userId);
+//        // 布隆过滤器 Key
+//        String bloomUserNoteCollectListKey = RedisKeyConstants.buildBloomUserNoteCollectListKey(userId);
+//
+//        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+//        // Lua 脚本路径
+//        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_uncollect_check.lua")));
+//        // 返回值类型
+//        script.setResultType(Long.class);
+//
+//        // 执行 Lua 脚本，拿到返回结果
+//        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId);
+
+        // Roaring Bitmap Key
+        String rbitmapUserNoteCollectListKey = RedisKeyConstants.buildRBitmapUserNoteCollectListKey(userId);
 
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
         // Lua 脚本路径
-        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/bloom_note_uncollect_check.lua")));
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_note_uncollect_check.lua")));
         // 返回值类型
         script.setResultType(Long.class);
 
         // 执行 Lua 脚本，拿到返回结果
-        Long result = redisTemplate.execute(script, Collections.singletonList(bloomUserNoteCollectListKey), noteId);
+        Long result = redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteCollectListKey), noteId);
 
         NoteUnCollectLuaResultEnum noteUnCollectLuaResultEnum = NoteUnCollectLuaResultEnum.valueOf(result);
 
         switch (noteUnCollectLuaResultEnum) {
-            // 布隆过滤器不存在
+            // Roaring Bitmap 不存在
             case NOT_EXIST -> {
-                // 异步初始化布隆过滤器
+//                // 异步初始化布隆过滤器
+//                threadPoolTaskExecutor.submit(() -> {
+//                    // 保底1天+随机秒数
+//                    long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
+//                    batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey);
+//                });
+
+                // 异步初始化 Roaring Bitmap
                 threadPoolTaskExecutor.submit(() -> {
                     // 保底1天+随机秒数
                     long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
-                    batchAddNoteCollect2BloomAndExpire(userId, expireSeconds, bloomUserNoteCollectListKey);
+                    batchAddNoteCollect2RBitmapAndExpire(userId, expireSeconds, rbitmapUserNoteCollectListKey);
                 });
 
                 // 从数据库中校验笔记是否被收藏
@@ -1127,8 +1223,11 @@ public class NoteServiceImpl implements NoteService {
                 // 未收藏，无法取消收藏操作，抛出业务异常
                 if (count == 0) throw new BizException(ResponseCodeEnum.NOTE_NOT_COLLECTED);
             }
-            // 布隆过滤器校验目标笔记未被收藏（判断绝对正确）
-            case NOTE_NOT_COLLECTED -> throw new BizException(ResponseCodeEnum.NOTE_NOT_COLLECTED);
+//            // 布隆过滤器校验目标笔记未被收藏（判断绝对正确）
+//            case NOTE_NOT_COLLECTED -> throw new BizException(ResponseCodeEnum.NOTE_NOT_COLLECTED);
+
+            // Roaring Bitmap 校验目标笔记未被点赞
+            case NOTE_NOT_COLLECTED -> throw new BizException(ResponseCodeEnum.NOTE_NOT_LIKED);
         }
 
         // 3. 删除 ZSET 中已收藏的笔记 ID
@@ -1175,6 +1274,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 初始化笔记点赞布隆过滤器
+     *
      * @param userId
      * @param expireSeconds
      * @param bloomUserNoteLikeListKey
@@ -1205,7 +1305,37 @@ public class NoteServiceImpl implements NoteService {
     }
 
     /**
+     * 初始化笔记点赞 Roaring Bitmap
+     * @param userId
+     * @param expireSeconds
+     * @param rbitmapUserNoteLikeListKey
+     */
+    private void batchAddNoteLike2RBitmapAndExpire(Long userId, long expireSeconds, String rbitmapUserNoteLikeListKey) {
+        try {
+            // 异步全量同步一下，并设置过期时间
+            List<NoteLikeDO> noteLikeDOs = noteLikeDOMapper.selectByUserId(userId);
+
+            if (CollUtil.isNotEmpty(noteLikeDOs)) {
+                DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+                // Lua 脚本路径
+                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_batch_add_note_like_and_expire.lua")));
+                // 返回值类型
+                script.setResultType(Long.class);
+
+                // 构建 Lua 参数
+                List<Object> luaArgs = Lists.newArrayList();
+                noteLikeDOs.forEach(noteLikeDO -> luaArgs.add(noteLikeDO.getNoteId())); // 将每个点赞的笔记 ID 传入
+                luaArgs.add(expireSeconds);  // 最后一个参数是过期时间（秒）
+                redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteLikeListKey), luaArgs.toArray());
+            }
+        } catch (Exception e) {
+            log.error("## 异步初始化【笔记点赞】Roaring Bitmap 异常: ", e);
+        }
+    }
+
+    /**
      * 初始化笔记收藏布隆过滤器
+     *
      * @param userId
      * @param expireSeconds
      * @param bloomUserNoteCollectListKey
@@ -1234,7 +1364,37 @@ public class NoteServiceImpl implements NoteService {
     }
 
     /**
+     * 初始化笔记收藏 Roaring Bitmap
+     * @param userId
+     * @param expireSeconds
+     * @param rbitmapUserNoteCollectListKey
+     */
+    private void batchAddNoteCollect2RBitmapAndExpire(Long userId, long expireSeconds, String rbitmapUserNoteCollectListKey) {
+        try {
+            // 异步全量同步一下，并设置过期时间
+            List<NoteCollectionDO> noteCollectDOs = noteCollectionDOMapper.selectByUserId(userId);
+
+            if (CollUtil.isNotEmpty(noteCollectDOs)) {
+                DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+                // Lua 脚本路径
+                script.setScriptSource(new ResourceScriptSource(new ClassPathResource("/lua/rbitmap_batch_add_note_collect_and_expire.lua")));
+                // 返回值类型
+                script.setResultType(Long.class);
+
+                // 构建 Lua 参数
+                List<Object> luaArgs = Lists.newArrayList();
+                noteCollectDOs.forEach(noteCollectDO -> luaArgs.add(noteCollectDO.getNoteId())); // 将每个收藏的笔记 ID 传入
+                luaArgs.add(expireSeconds);  // 最后一个参数是过期时间（秒）
+                redisTemplate.execute(script, Collections.singletonList(rbitmapUserNoteCollectListKey), luaArgs.toArray());
+            }
+        } catch (Exception e) {
+            log.error("## 异步初始化【笔记收藏】Roaring Bitmap 异常: ", e);
+        }
+    }
+
+    /**
      * 异步初始化用户点赞笔记 ZSet
+     *
      * @param userId
      * @param userNoteLikeZSetKey
      */
@@ -1249,7 +1409,7 @@ public class NoteServiceImpl implements NoteService {
                 List<NoteLikeDO> noteLikeDOS = noteLikeDOMapper.selectLikedByUserIdAndLimit(userId, 100);
                 if (CollUtil.isNotEmpty(noteLikeDOS)) {
                     // 保底1天+随机秒数
-                    long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+                    long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
                     // 构建 Lua 参数
                     Object[] luaArgs = buildNoteLikeZSetLuaArgs(noteLikeDOS, expireSeconds);
 
@@ -1267,6 +1427,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 异步初始化用户收藏笔记 ZSet
+     *
      * @param userId
      * @param userNoteCollectZSetKey
      */
@@ -1281,7 +1442,7 @@ public class NoteServiceImpl implements NoteService {
                 List<NoteCollectionDO> noteCollectionDOs = noteCollectionDOMapper.selectCollectedByUserIdAndLimit(userId, 300);
                 if (CollUtil.isNotEmpty(noteCollectionDOs)) {
                     // 保底1天+随机秒数
-                    long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+                    long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
                     // 构建 Lua 参数
                     Object[] luaArgs = buildNoteCollectZSetLuaArgs(noteCollectionDOs, expireSeconds);
 
@@ -1344,6 +1505,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 校验笔记是否存在
+     *
      * @param noteId
      */
     private Long checkNoteIsExistAndGetCreatorId(Long noteId) {
@@ -1387,9 +1549,10 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 校验笔记的可见性
-     * @param visible 是否可见
+     *
+     * @param visible    是否可见
      * @param currUserId 当前用户 ID
-     * @param creatorId 笔记创建者
+     * @param creatorId  笔记创建者
      */
     private void checkNoteVisible(Integer visible, Long currUserId, Long creatorId) {
         if (Objects.equals(visible, NoteVisibleEnum.PRIVATE.getCode())
@@ -1400,6 +1563,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 校验笔记的可见性（针对 VO 实体类）
+     *
      * @param userId
      * @param findNoteDetailRespVO
      */
@@ -1412,6 +1576,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 删除本地笔记缓存
+     *
      * @param noteId
      */
     public void deleteNoteLocalCache(Long noteId) {
