@@ -1,6 +1,8 @@
 package com.midao.user.biz.service;
 
 import com.midao.framework.common.response.Response;
+import com.midao.user.biz.model.vo.FindUserProfileReqVO;
+import com.midao.user.biz.model.vo.FindUserProfileRespVO;
 import com.midao.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.midao.user.dto.req.*;
 import com.midao.user.dto.resp.FindUserByIdRespDTO;
@@ -57,4 +59,12 @@ public interface UserService {
      * @return
      */
     Response<List<FindUserByIdRespDTO>> findByIds(FindUsersByIdsReqDTO findUsersByIdsReqDTO);
+
+    /**
+     * 获取用户主页信息
+     *
+     * @return
+     */
+    Response<FindUserProfileRespVO> findUserProfile(FindUserProfileReqVO findUserProfileReqVO);
+
 }

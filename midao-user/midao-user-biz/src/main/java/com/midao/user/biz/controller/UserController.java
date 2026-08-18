@@ -2,6 +2,8 @@ package com.midao.user.biz.controller;
 
 import com.midao.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.midao.framework.common.response.Response;
+import com.midao.user.biz.model.vo.FindUserProfileReqVO;
+import com.midao.user.biz.model.vo.FindUserProfileRespVO;
 import com.midao.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.midao.user.biz.service.UserService;
 import com.midao.user.dto.req.*;
@@ -35,6 +37,16 @@ public class UserController {
     @PostMapping(value = "/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response<?> updateUserInfo(@Validated UpdateUserInfoReqVO updateUserInfoReqVO) {
         return userService.updateUserInfo(updateUserInfoReqVO);
+    }
+
+    /**
+     * 获取用户主页信息
+     *
+     * @return
+     */
+    @PostMapping(value = "/profile")
+    public Response<FindUserProfileRespVO> findUserProfile(@Validated @RequestBody FindUserProfileReqVO findUserProfileReqVO) {
+        return userService.findUserProfile(findUserProfileReqVO);
     }
 
     // ===================================== 对其他服务提供的接口 =====================================

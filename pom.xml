@@ -375,6 +375,12 @@
                 <version>${rocketmq-client.version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.midao</groupId>
+                <artifactId>midao-count-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 

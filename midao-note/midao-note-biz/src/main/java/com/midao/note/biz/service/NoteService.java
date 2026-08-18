@@ -82,4 +82,11 @@ public interface NoteService {
      */
     Response<?> unCollectNote(UnCollectNoteReqVO unCollectNoteReqVO);
 
+    /**
+     * 获取是否点赞、收藏数据
+     * @param findNoteIsLikedAndCollectedReqVO
+     * @return
+     */
+    Response<FindNoteIsLikedAndCollectedRespVO> isLikedAndCollectedData(FindNoteIsLikedAndCollectedReqVO findNoteIsLikedAndCollectedReqVO);
+
 }
