@@ -43,6 +43,11 @@ public interface MQConstants {
     String TOPIC_DELAY_DELETE_PUBLISHED_NOTE_LIST_REDIS_CACHE = "DelayDeletePublishedNoteListRedisCacheTopic";
 
     /**
+     * Topic: 发布笔记事务消息
+     */
+    String TOPIC_PUBLISH_NOTE_TRANSACTION = "PublishNoteTransactionTopic";
+
+    /**
      * Tag 标签：笔记发布
      */
     String TAG_NOTE_PUBLISH = "publishNote";
