@@ -37,6 +37,15 @@ public interface NoteLikeDOMapper {
 
     List<NoteLikeDO> selectLikedByUserIdAndLimit(@Param("userId") Long userId, @Param("limit")  int limit);
 
+    /**
+     * 查询某用户，对于一批量笔记的已点赞记录
+     * @param userId
+     * @param noteIds
+     * @return
+     */
+    List<NoteLikeDO> selectByUserIdAndNoteIds(@Param("userId") Long userId,
+                                              @Param("noteIds") List<Long> noteIds);
+
     int updateByPrimaryKeySelective(NoteLikeDO record);
 
     int updateByPrimaryKey(NoteLikeDO record);

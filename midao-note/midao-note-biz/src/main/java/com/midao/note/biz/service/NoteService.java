@@ -89,4 +89,11 @@ public interface NoteService {
      */
     Response<FindNoteIsLikedAndCollectedRespVO> isLikedAndCollectedData(FindNoteIsLikedAndCollectedReqVO findNoteIsLikedAndCollectedReqVO);
 
+    /**
+     * 用户主页 - 查询已发布的笔记列表
+     * @param findPublishedNoteListReqVO
+     * @return
+     */
+    Response<FindPublishedNoteListRespVO> findPublishedNoteList(FindPublishedNoteListReqVO findPublishedNoteListReqVO);
+
 }

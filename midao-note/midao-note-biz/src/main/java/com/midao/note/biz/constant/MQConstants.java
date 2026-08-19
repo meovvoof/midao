@@ -38,6 +38,11 @@ public interface MQConstants {
     String TOPIC_NOTE_OPERATE = "NoteOperateTopic";
 
     /**
+     * Topic 主题：延迟双删 Redis 已发布笔记列表缓存
+     */
+    String TOPIC_DELAY_DELETE_PUBLISHED_NOTE_LIST_REDIS_CACHE = "DelayDeletePublishedNoteListRedisCacheTopic";
+
+    /**
      * Tag 标签：笔记发布
      */
     String TAG_NOTE_PUBLISH = "publishNote";

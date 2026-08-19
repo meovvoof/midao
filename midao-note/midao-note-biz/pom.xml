@@ -124,6 +124,11 @@
             <artifactId>rocketmq-client</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.midao</groupId>
+            <artifactId>midao-count-api</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
