@@ -5,6 +5,7 @@ import com.midao.count.dto.FindNoteCountsByIdRespDTO;
 import com.midao.count.dto.FindNoteCountsByIdsReqDTO;
 import com.midao.count.dto.FindUserCountsByIdReqDTO;
 import com.midao.count.dto.FindUserCountsByIdRespDTO;
+import com.midao.count.fallback.CountFeignApiFallback;
 import com.midao.framework.common.response.Response;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-@FeignClient(name = ApiConstants.SERVICE_NAME)
+@FeignClient(name = ApiConstants.SERVICE_NAME, fallback = CountFeignApiFallback.class)
 public interface CountFeignApi {
 
     String PREFIX = "/count";
