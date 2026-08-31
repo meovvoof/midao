@@ -160,15 +160,14 @@ Redis / Caffeine / MySQL / Cassandra / Elasticsearch / RocketMQ / XXL-JOB / OSS
 
 ### 准备本地配置
 
-仓库仅提交不含真实凭据的示例配置。首次启动前，可在项目根目录执行以下 PowerShell 命令，将所有 `*.example.yml` 和 `*.example.properties` 复制为对应的本地配置：
+仓库仅提交不含真实凭据的示例配置。首次启动前，可在项目根目录执行以下命令，将所有 `*.example.yml` 和 `*.example.properties` 复制为对应的本地配置：
 
-```powershell
-Get-ChildItem -Path . -Recurse -File |
-  Where-Object { $_.Name -match '\.example\.(yml|properties)$' } |
-  ForEach-Object {
-    $target = $_.FullName -replace '\.example(?=\.(yml|properties)$)', ''
-    Copy-Item -LiteralPath $_.FullName -Destination $target
-  }
+```bash
+find . -type f \( -name '*.example.yml' -o -name '*.example.properties' \) -print0 |
+  while IFS= read -r -d '' source; do
+    target="${source/.example/}"
+    cp -- "$source" "$target"
+  done
 ```
 
 示例配置使用 `${变量名:默认值}` 形式。服务均在本机部署时通常可直接使用 `127.0.0.1` 等默认地址；仅需通过环境变量或本地配置修改与实际环境不同的地址、账号和密码。
